@@ -1,0 +1,59 @@
+<Window x:Class="Reminders.App.EditWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Edit reminder" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Bg}" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="14" Foreground="{DynamicResource Text}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <StackPanel Margin="20,16,20,18">
+    <Border Style="{StaticResource CardBox}">
+      <StackPanel>
+        <TextBlock x:Name="WhereText" Style="{StaticResource Help}"/>
+
+        <TextBlock Text="What" Style="{StaticResource Label}" Margin="0,0,0,4"/>
+        <TextBox x:Name="TitleBox" Style="{StaticResource Field}" AutomationProperties.Name="What to remember"/>
+
+        <TextBlock Text="When" Style="{StaticResource Label}"/>
+        <TextBox x:Name="WhenBox" Style="{StaticResource Field}" TextChanged="OnWhenChanged" AutomationProperties.Name="When"/>
+        <TextBlock x:Name="WhenPreview" FontSize="13" Margin="2,6,0,0" TextWrapping="Wrap"/>
+
+        <Grid Margin="0,4,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="12"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <TextBlock Text="Repeat" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="RepeatBox" AutomationProperties.Name="Repeat"/>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <TextBlock Text="Alert" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="AlertBox" AutomationProperties.Name="Alert"/>
+          </StackPanel>
+        </Grid>
+        <TextBlock x:Name="RepeatHelp" Style="{StaticResource Help}" Margin="2,6,0,0" Visibility="Collapsed"/>
+
+        <TextBlock Text="Notes" Style="{StaticResource Label}"/>
+        <TextBox x:Name="NotesBox" Style="{StaticResource Field}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
+                 MaxHeight="160" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top" AutomationProperties.Name="Notes"/>
+      </StackPanel>
+    </Border>
+
+    <TextBlock x:Name="ErrorText" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" Margin="2,0,0,10" Visibility="Collapsed"/>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto"/>
+        <ColumnDefinition Width="*"/>
+        <ColumnDefinition Width="Auto"/>
+      </Grid.ColumnDefinitions>
+      <Button x:Name="DeleteButton" Content="Delete reminder" Style="{StaticResource BigButton}" Foreground="{DynamicResource Bad}"
+              Click="OnDelete" ToolTip="Deletes it for good (you can still undo straight after)"/>
+      <StackPanel Grid.Column="2" Orientation="Horizontal">
+        <Button Content="Cancel" Style="{StaticResource BigButton}" Margin="0,0,10,0" Click="OnCancel" IsCancel="True"/>
+        <Button x:Name="SaveButton" Content="Save changes" Style="{StaticResource PrimaryButton}" Click="OnSave" IsDefault="True"/>
+      </StackPanel>
+    </Grid>
+  </StackPanel>
+</Window>

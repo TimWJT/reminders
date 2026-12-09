@@ -1,0 +1,169 @@
+<Window x:Class="Reminders.App.SettingsWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Reminders settings" Width="680" Height="820" MinWidth="560" MinHeight="480"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Bg}" ShowInTaskbar="False"
+        FontFamily="Segoe UI" FontSize="14" Foreground="{DynamicResource Text}"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel Margin="20,18,20,6">
+
+        <!-- iCloud -->
+        <Border Style="{StaticResource CardBox}">
+          <StackPanel>
+            <TextBlock Text="iCloud Calendar (iPhone and iPad)" Style="{StaticResource H2}"/>
+            <TextBlock Style="{StaticResource Help}">
+              Reminders with a day are saved as iCloud calendar events with an alert, so your iPhone and iPad pop them up too.
+              You need an app-specific password, not your normal Apple password: go to account.apple.com, then
+              Sign-In and Security, then App-Specific Passwords.
+            </TextBlock>
+            <Button Content="Open account.apple.com" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                    Tag="https://account.apple.com/account/manage" Click="OnOpenLink"/>
+            <TextBlock Text="Apple ID (email)" Style="{StaticResource Label}"/>
+            <TextBox x:Name="AppleId" Style="{StaticResource Field}"/>
+            <TextBlock Text="App-specific password" Style="{StaticResource Label}"/>
+            <PasswordBox x:Name="ApplePassword"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+              <Button x:Name="ConnectICloud" Content="Connect iCloud" Style="{StaticResource PrimaryButton}" Click="OnConnectICloud"/>
+              <Button x:Name="DisconnectICloud" Content="Disconnect iCloud" Style="{StaticResource BigButton}" Margin="8,0,0,0" Click="OnDisconnectICloud"/>
+            </StackPanel>
+            <TextBlock x:Name="ICloudStatus" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="13"/>
+            <TextBlock Text="Put new reminders in this calendar" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="ICloudCalendar"/>
+            <CheckBox x:Name="ShowICloudEvents" Content="Also show my other iCloud calendar events" Margin="0,12,0,0"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Google -->
+        <Border Style="{StaticResource CardBox}">
+          <StackPanel>
+            <TextBlock Text="Google Tasks and Google Calendar" Style="{StaticResource H2}"/>
+            <TextBlock Style="{StaticResource Help}">
+Google needs your own free sign-in key (about 5 minutes, once):<LineBreak/>1. At console.cloud.google.com make a project.<LineBreak/>2. Turn on the Google Tasks API and the Google Calendar API.<LineBreak/>3. Under OAuth consent screen pick External, add your Gmail as a test user, then press Publish app (if you skip this, Google signs you out every 7 days).<LineBreak/>4. Under Credentials, create an OAuth client ID of type Desktop app, and paste its ID and secret below.
+            </TextBlock>
+            <Button Content="Open Google Cloud Console" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                    Tag="https://console.cloud.google.com/apis/credentials" Click="OnOpenLink"/>
+            <TextBlock Text="Client ID" Style="{StaticResource Label}"/>
+            <TextBox x:Name="GoogleClientId" Style="{StaticResource Field}"/>
+            <TextBlock Text="Client secret" Style="{StaticResource Label}"/>
+            <PasswordBox x:Name="GoogleSecret"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+              <Button x:Name="ConnectGoogle" Content="Connect Google" Style="{StaticResource PrimaryButton}" Click="OnConnectGoogle"/>
+              <Button x:Name="DisconnectGoogle" Content="Disconnect Google" Style="{StaticResource BigButton}" Margin="8,0,0,0" Click="OnDisconnectGoogle"/>
+            </StackPanel>
+            <TextBlock x:Name="GoogleStatus" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="13"/>
+            <CheckBox x:Name="ShowGoogleTasks" Content="Show Google Tasks" Margin="0,12,0,0"/>
+            <CheckBox x:Name="ShowGoogleCalendar" Content="Show Google Calendar events"/>
+            <TextBlock Text="Put new Google tasks in this list" Style="{StaticResource Label}"/>
+            <ComboBox x:Name="GoogleList"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Canvas -->
+        <Border Style="{StaticResource CardBox}">
+          <StackPanel>
+            <TextBlock Text="Canvas due dates" Style="{StaticResource H2}"/>
+            <TextBlock Style="{StaticResource Help}">
+              In Canvas, open Calendar, click Calendar Feed (bottom right) and copy the link. Reminders only reads it.
+              Ticking off a Canvas item just hides it here; it doesn't hand anything in.
+            </TextBlock>
+            <TextBlock Text="Calendar feed link" Style="{StaticResource Label}"/>
+            <TextBox x:Name="CanvasFeed" Style="{StaticResource Field}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+              <Button x:Name="CheckCanvas" Content="Check and save Canvas feed" Style="{StaticResource PrimaryButton}" Click="OnCheckCanvas"/>
+              <Button x:Name="RemoveCanvas" Content="Remove Canvas" Style="{StaticResource BigButton}" Margin="8,0,0,0" Click="OnRemoveCanvas"/>
+            </StackPanel>
+            <TextBlock x:Name="CanvasStatus" Margin="0,10,0,0" TextWrapping="Wrap" FontSize="13"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Notifications -->
+        <Border Style="{StaticResource CardBox}">
+          <StackPanel>
+            <TextBlock Text="Notifications on this PC" Style="{StaticResource H2}"/>
+            <TextBlock Style="{StaticResource Help}" Text="These pop up in the corner while Reminders is running, with Tick off and Snooze buttons. Your iPhone alerts on its own. Each reminder can also have its own alert time (in Edit)."/>
+            <StackPanel Orientation="Horizontal">
+              <CheckBox x:Name="NotifyOnTime" Content="Pop up when a reminder is due. Day-only reminders at"/>
+              <TextBox x:Name="AllDayTime" Style="{StaticResource SmallField}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <CheckBox x:Name="NotifyMorning" Content="Morning summary of the day at"/>
+              <TextBox x:Name="MorningTime" Style="{StaticResource SmallField}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <CheckBox x:Name="NotifyOverdue" Content="Remind me about overdue things every"/>
+              <TextBox x:Name="OverdueHours" Style="{StaticResource SmallField}"/>
+              <TextBlock Text="hours (9am to 9pm)" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <CheckBox x:Name="NotifyDeadlines" Content="Warn me"/>
+              <TextBox x:Name="DeadlineHours" Style="{StaticResource SmallField}"/>
+              <TextBlock Text="hours before a Canvas deadline" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+              <CheckBox x:Name="NotifyEvents" Content="Pop up"/>
+              <TextBox x:Name="EventMinutes" Style="{StaticResource SmallField}"/>
+              <TextBlock Text="minutes before calendar events" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <TextBlock Text="Snooze button waits" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <TextBox x:Name="SnoozeMinutes" Style="{StaticResource SmallField}"/>
+              <TextBlock Text="minutes (there's always a 1 hour one too)" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <TextBlock Text="Sound" Style="{StaticResource Label}" Margin="0,14,0,4"/>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <ComboBox x:Name="SoundBox" AutomationProperties.Name="Notification sound" MaxDropDownHeight="320"/>
+              <Button Grid.Column="1" Content="Play sound" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Click="OnPlaySound"/>
+              <Button Grid.Column="2" Content="Choose a sound file…" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Click="OnChooseSound"
+                      ToolTip="Any .wav file"/>
+            </Grid>
+            <Button Content="Send a test notification" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                    Margin="0,12,0,0" Click="OnTestNotification"/>
+          </StackPanel>
+        </Border>
+
+        <!-- General -->
+        <Border Style="{StaticResource CardBox}">
+          <StackPanel>
+            <TextBlock Text="General" Style="{StaticResource H2}"/>
+            <CheckBox x:Name="StartWithWindows" Content="Start Reminders when Windows starts (waits by the clock)"/>
+            <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+              <TextBlock Text="Check for changes every" VerticalAlignment="Center"/>
+              <TextBox x:Name="RefreshMinutes" Style="{StaticResource SmallField}"/>
+              <TextBlock Text="minutes" VerticalAlignment="Center"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+              <TextBlock Text="Show calendar events for the next" VerticalAlignment="Center"/>
+              <TextBox x:Name="EventDays" Style="{StaticResource SmallField}"/>
+              <TextBlock Text="days" VerticalAlignment="Center"/>
+            </StackPanel>
+            <TextBlock x:Name="FolderText" Style="{StaticResource Help}" Margin="0,14,0,8"/>
+            <Button Content="Open settings folder" Style="{StaticResource SmallButton}" HorizontalAlignment="Left" Click="OnOpenFolder"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="20,12">
+      <Grid>
+        <TextBlock x:Name="SaveStatus" VerticalAlignment="Center" Foreground="{DynamicResource Sub}" FontSize="13" TextWrapping="Wrap" Margin="0,0,260,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+          <Button Content="Close without saving" Style="{StaticResource BigButton}" Margin="0,0,8,0" Click="OnClose"/>
+          <Button Content="Save settings" Style="{StaticResource PrimaryButton}" Click="OnSave"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

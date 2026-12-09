@@ -1,0 +1,50 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{144122A0-BF8C-465C-80AE-5F9D2BBBAFFE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reminders.Core", "src\Reminders.Core\Reminders.Core.csproj", "{A62DF4C3-2675-44DF-8A5E-E9C10D7AD2ED}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reminders.App", "src\Reminders.App\Reminders.App.csproj", "{8A5A3F3C-9B04-4D6C-9E50-B2D5D4E4A991}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reminders.Cli", "src\Reminders.Cli\Reminders.Cli.csproj", "{ED384624-15C1-4EF3-847E-8E7624A46DF9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{D1555E46-76F9-45F5-9D9D-A993ADBA7E51}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reminders.Tests", "tests\Reminders.Tests\Reminders.Tests.csproj", "{EE264D84-D66A-4FFB-98DA-1F1991911EC3}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A62DF4C3-2675-44DF-8A5E-E9C10D7AD2ED}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A62DF4C3-2675-44DF-8A5E-E9C10D7AD2ED}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A62DF4C3-2675-44DF-8A5E-E9C10D7AD2ED}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A62DF4C3-2675-44DF-8A5E-E9C10D7AD2ED}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8A5A3F3C-9B04-4D6C-9E50-B2D5D4E4A991}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8A5A3F3C-9B04-4D6C-9E50-B2D5D4E4A991}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8A5A3F3C-9B04-4D6C-9E50-B2D5D4E4A991}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8A5A3F3C-9B04-4D6C-9E50-B2D5D4E4A991}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ED384624-15C1-4EF3-847E-8E7624A46DF9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED384624-15C1-4EF3-847E-8E7624A46DF9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED384624-15C1-4EF3-847E-8E7624A46DF9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED384624-15C1-4EF3-847E-8E7624A46DF9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EE264D84-D66A-4FFB-98DA-1F1991911EC3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE264D84-D66A-4FFB-98DA-1F1991911EC3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE264D84-D66A-4FFB-98DA-1F1991911EC3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE264D84-D66A-4FFB-98DA-1F1991911EC3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A62DF4C3-2675-44DF-8A5E-E9C10D7AD2ED} = {144122A0-BF8C-465C-80AE-5F9D2BBBAFFE}
+		{8A5A3F3C-9B04-4D6C-9E50-B2D5D4E4A991} = {144122A0-BF8C-465C-80AE-5F9D2BBBAFFE}
+		{ED384624-15C1-4EF3-847E-8E7624A46DF9} = {144122A0-BF8C-465C-80AE-5F9D2BBBAFFE}
+		{EE264D84-D66A-4FFB-98DA-1F1991911EC3} = {D1555E46-76F9-45F5-9D9D-A993ADBA7E51}
+	EndGlobalSection
+EndGlobal

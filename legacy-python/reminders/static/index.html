@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reminders</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1c1f24; --muted: #66707d;
+    --line: #dfe3e8; --accent: #2f6fed; --danger: #c93a3a;
+    --google: #1a8f5a; --icloud: #7a5af5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14171b; --card: #1d2127; --text: #e8ebef; --muted: #98a2af;
+      --line: #2e353d; --accent: #6b9bff; --danger: #ff7a7a;
+      --google: #4cc58a; --icloud: #a893ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 1.4rem; margin: 0; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { border: 1px solid var(--line); background: var(--card); border-radius: 8px;
+    padding: 8px 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  input, select, textarea { border: 1px solid var(--line); background: var(--card);
+    border-radius: 8px; padding: 8px 10px; width: 100%; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .bar { display: flex; gap: 8px; }
+  form.add { display: grid; grid-template-columns: 1fr 145px 115px 215px auto; gap: 8px;
+    margin: 20px 0 12px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .tabs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); margin: 22px 0 6px; }
+  h2.overdue { color: var(--danger); }
+  ul { list-style: none; margin: 0; padding: 0; background: var(--card);
+    border: 1px solid var(--line); border-radius: 10px; }
+  li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px;
+    border-bottom: 1px solid var(--line); }
+  li:last-child { border-bottom: 0; }
+  li.fading { opacity: .35; text-decoration: line-through; }
+  input[type=checkbox] { width: 20px; height: 20px; margin-top: 3px; flex: none; }
+  .body { flex: 1; min-width: 0; }
+  .title { overflow-wrap: anywhere; }
+  .meta { color: var(--muted); font-size: .85rem; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
+  .banner { border: 1px solid var(--danger); color: var(--danger); border-radius: 8px;
+    padding: 8px 12px; margin: 12px 0; }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+    color: var(--text); max-width: 520px; width: calc(100% - 32px); padding: 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 16px; padding: 12px; }
+  legend { padding: 0 6px; font-weight: 600; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: 8px 0 3px; }
+  .help { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+  .row { display: flex; gap: 8px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+  @media (max-width: 600px) { form.add { grid-template-columns: 1fr 1fr; } form.add input[name=title] { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Reminders</h1>
+    <div class="bar">
+      <button id="refresh" title="Reload from Apple and Google">Refresh</button>
+      <button id="open-settings">Settings</button>
+    </div>
+  </header>
+
+  <div id="errors"></div>
+
+  <form class="add" id="add-form">
+    <input name="title" placeholder="Add a task" aria-label="Task title" required>
+    <input name="due" type="date" aria-label="Due date">
+    <input name="time" type="time" aria-label="Alert time (optional)" title="Alert time (optional)">
+    <select name="list" aria-label="Which list" required></select>
+    <button class="primary" type="submit">Add</button>
+  </form>
+  <p class="help" id="time-note" hidden>Google Tasks cannot store a time, so this task will be saved with the date only.</p>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</main>
+
+<dialog id="settings">
+  <form method="dialog" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <strong>Connect your accounts</strong><button>Close</button>
+  </form>
+
+  <fieldset>
+    <legend>Apple Calendar (iCloud)</legend>
+    <p class="help">Apple does not let other apps reach the Reminders app, so reminders you add here are saved as calendar events with an alert. Your iPhone alerts at the time you set, or at 09:00 if you only pick a day. Only events made here are shown.</p>
+    <label for="apple-id">Apple ID</label>
+    <input id="apple-id" autocomplete="off">
+    <label for="apple-pw">App-specific password</label>
+    <input id="apple-pw" type="password" autocomplete="off" placeholder="xxxx-xxxx-xxxx-xxxx">
+    <p class="help">Make one at account.apple.com under Sign-In and Security, App-Specific Passwords. Your normal Apple password will not work.</p>
+    <div class="row">
+      <button class="primary" id="icloud-save">Connect</button>
+      <button id="icloud-off">Disconnect</button>
+      <span class="meta" id="icloud-status"></span>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Google Tasks</legend>
+    <label for="g-id">OAuth client ID</label>
+    <input id="g-id" autocomplete="off">
+    <label for="g-secret">OAuth client secret</label>
+    <input id="g-secret" type="password" autocomplete="off">
+    <p class="help">In Google Cloud Console: create a project, enable the Google Tasks API, then create an OAuth client of type Desktop app. Add yourself as a test user. Save here, then press Connect.</p>
+    <div class="row">
+      <button id="google-save">Save</button>
+      <button class="primary" id="google-connect">Connect</button>
+      <button id="google-off">Disconnect</button>
+      <span class="meta" id="google-status"></span>
+    </div>
+  </fieldset>
+  <p class="help" id="settings-msg" role="status"></p>
+</dialog>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let data = { tasks: [], lists: [], errors: {} };
+let st = {};
+let filter = "all";
+const SRC = { google: "Google Tasks", icloud: "Apple Calendar" };
+
+async function api(path, body) {
+  const opts = body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Reminders": "1" },
+    body: JSON.stringify(body) };
+  const res = await fetch(path, opts);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(json.error || "Something went wrong.");
+  return json;
+}
+
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  Object.assign(n, props);
+  for (const k of kids) n.append(k);
+  return n;
+}
+
+function today() { return new Date().toLocaleDateString("en-CA"); }
+
+// Split a due value into a local date and an optional HH:MM time.
+function dueParts(due) {
+  if (!due) return { date: "", time: "" };
+  if (due.endsWith("Z")) {
+    const d = new Date(due);
+    if (!isNaN(d)) return { date: d.toLocaleDateString("en-CA"),
+      time: d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) };
+  }
+  return { date: due.slice(0, 10), time: due.length > 10 ? due.slice(11, 16) : "" };
+}
+
+function dueKey(t) {
+  const p = dueParts(t.due);
+  return p.date ? p.date + " " + (p.time || "") : "9";
+}
+
+function syncTimeField() {
+  const f = $("#add-form");
+  const google = f.list.value.startsWith("google|");
+  f.time.disabled = google;
+  f.due.required = f.list.value.startsWith("icloud|");  // a calendar alert needs a day
+  if (google) f.time.value = "";
+  $("#time-note").hidden = !google || !f.due.value;
+}
+
+function groupOf(t, now) {
+  if (!t.due) return "No date";
+  const d = dueParts(t.due).date;
+  if (d < now) return "Overdue";
+  if (d === now) return "Today";
+  return "Upcoming";
+}
+
+function render() {
+  const errs = $("#errors");
+  errs.replaceChildren(...Object.entries(data.errors).map(([k, v]) =>
+    el("div", { className: "banner", textContent: `${SRC[k]}: ${v}` })));
+
+  const connected = Object.keys(SRC).filter((k) => st[k] && st[k].connected);
+  const tabs = $("#tabs");
+  tabs.replaceChildren(...["all", ...connected].map((k) => {
+    const b = el("button", { textContent: k === "all" ? "All" : SRC[k] });
+    b.setAttribute("aria-pressed", String(filter === k));
+    b.onclick = () => { filter = k; render(); };
+    return b;
+  }));
+
+  const select = $("#add-form select");
+  const prev = select.value;
+  select.replaceChildren(...data.lists.map((l) =>
+    el("option", { value: l.source + "|" + l.id, textContent: `${SRC[l.source]} · ${l.name}` })));
+  if ([...select.options].some((o) => o.value === prev)) select.value = prev;
+  $("#add-form button").disabled = data.lists.length === 0;
+  syncTimeField();
+
+  const content = $("#content");
+  const now = today();
+  const shown = data.tasks.filter((t) => filter === "all" || t.source === filter)
+    .sort((a, b) => dueKey(a).localeCompare(dueKey(b)) || a.title.localeCompare(b.title));
+  if (!connected.length) {
+    content.replaceChildren(el("div", { className: "empty", textContent: "Open Settings to connect Apple Calendar or Google Tasks." }));
+    return;
+  }
+  if (!shown.length) {
+    content.replaceChildren(el("div", { className: "empty", textContent: "Nothing to do. Nice." }));
+    return;
+  }
+  const parts = [];
+  for (const g of ["Overdue", "Today", "Upcoming", "No date"]) {
+    const items = shown.filter((t) => groupOf(t, now) === g);
+    if (!items.length) continue;
+    parts.push(el("h2", { textContent: g, className: g === "Overdue" ? "overdue" : "" }));
+    parts.push(el("ul", {}, ...items.map(taskRow)));
+  }
+  content.replaceChildren(...parts);
+}
+
+function taskRow(t) {
+  const box = el("input", { type: "checkbox" });
+  box.setAttribute("aria-label", "Mark done: " + t.title);
+  const dot = el("span", { className: "dot" });
+  dot.style.background = `var(--${t.source})`;
+  const due = dueParts(t.due);
+  const meta = el("div", { className: "meta" }, dot,
+    `${t.list_name}${due.date ? " · " + due.date : ""}${due.time ? " " + due.time : ""}`);
+  const body = el("div", { className: "body" }, el("div", { className: "title", textContent: t.title }), meta);
+  if (t.notes) body.append(el("div", { className: "meta", textContent: t.notes }));
+  const li = el("li", {}, box, body);
+  box.onchange = async () => {
+    li.classList.add("fading");
+    box.disabled = true;
+    try {
+      await api("/api/tasks/done", { source: t.source, list_id: t.list_id, id: t.id, done: true });
+      data.tasks = data.tasks.filter((x) => x !== t);
+      render();
+    } catch (e) {
+      li.classList.remove("fading");
+      box.checked = false; box.disabled = false;
+      data.errors = { ...data.errors, [t.source]: e.message };
+      render();
+    }
+  };
+  return li;
+}
+
+async function load() {
+  $("#refresh").disabled = true;
+  try {
+    st = await api("/api/state");
+    data = await api("/api/tasks");
+  } catch (e) {
+    data = { tasks: [], lists: [], errors: { google: e.message } };
+  }
+  $("#refresh").disabled = false;
+  fillSettings();
+  render();
+}
+
+function fillSettings() {
+  $("#apple-id").value = st.icloud?.apple_id || "";
+  $("#g-id").value = st.google?.client_id || "";
+  $("#icloud-status").textContent = st.icloud?.connected ? "Connected" : "Not connected";
+  $("#google-status").textContent = st.google?.connected ? "Connected"
+    : st.google?.configured ? "Saved, press Connect" : "Not connected";
+}
+
+function msg(text) { $("#settings-msg").textContent = text; }
+
+$("#add-form").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const f = ev.target;
+  const [source, ...rest] = f.list.value.split("|");
+  const btn = f.querySelector("button");
+  btn.disabled = true;
+  try {
+    const time = f.time.disabled ? "" : f.time.value;
+    const date = f.due.value;
+    await api("/api/tasks", { source, list_id: rest.join("|"), title: f.title.value,
+      due: date + (time ? "T" + time : "") });
+    f.title.value = ""; f.due.value = ""; f.time.value = "";
+    await load();
+  } catch (e) {
+    data.errors = { ...data.errors, [source]: e.message };
+    render();
+  }
+  btn.disabled = false;
+};
+
+$("#add-form").list.onchange = syncTimeField;
+$("#add-form").due.onchange = syncTimeField;
+$("#refresh").onclick = load;
+$("#open-settings").onclick = () => { msg(""); $("#settings").showModal(); };
+
+$("#icloud-save").onclick = async (ev) => {
+  ev.preventDefault(); msg("Checking with iCloud...");
+  try {
+    st = await api("/api/settings/icloud", { apple_id: $("#apple-id").value, app_password: $("#apple-pw").value });
+    $("#apple-pw").value = ""; msg("iCloud connected."); await load();
+  } catch (e) { msg(e.message); }
+};
+$("#icloud-off").onclick = async () => { st = await api("/api/disconnect", { source: "icloud" }); msg("Disconnected."); await load(); };
+$("#google-save").onclick = async () => {
+  try {
+    st = await api("/api/settings/google", { client_id: $("#g-id").value, client_secret: $("#g-secret").value });
+    $("#g-secret").value = ""; fillSettings(); msg("Saved. Press Connect to sign in with Google.");
+  } catch (e) { msg(e.message); }
+};
+$("#google-connect").onclick = () => { location.href = "/auth/google"; };
+$("#google-off").onclick = async () => { st = await api("/api/disconnect", { source: "google" }); msg("Disconnected."); await load(); };
+
+load();
+</script>
+</body>
+</html>

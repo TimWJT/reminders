@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+publish/
+*.user
+.vs/
+TestResults/
+
+# Old Python version
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# Never commit logins or personal data
+config.json
+secrets.dat
+settings.json
+state.json
+local.json
+.env
+
+# Written by the app at run time
+crash.log
+*.broken-*
