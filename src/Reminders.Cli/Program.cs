@@ -105,7 +105,7 @@ public static class Program
     {
         var a = Args.Parse(argv);
         if (a.Command is "" or "help" or "-h" or "/?" || a.Flags.Contains("help")) { output.WriteLine(Help); return 0; }
-        if (a.Command is "version" || a.Flags.Contains("version")) { output.WriteLine("remind 2.1.0"); return 0; }
+        if (a.Command is "version" || a.Flags.Contains("version")) { output.WriteLine("remind 2.1.1"); return 0; }
 
         var now = clock ?? (() => Ics.Local(DateTime.Now));
         if (a.Command == "when")
