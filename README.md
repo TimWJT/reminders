@@ -92,4 +92,4 @@ Screenshots of the real windows with sample data: `$env:SCREENSHOT_DIR="docs"; d
 The first version (a Python local web page) is kept in `legacy-python/` for reference.
 
 ## Licence
-To be chosen.
+Copyright (c) 2026 TimWJT. All rights reserved. The source is public to read and review; see [LICENSE](LICENSE).
